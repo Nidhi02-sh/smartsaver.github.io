@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set title = "Goals" %}
+{% block content %}
+<header class="page-head"><div><span class="eyebrow">Savings</span><h1>Goal Tracker</h1></div></header>
+<section class="two-column">
+  <form class="form-card" method="post">
+    <h2>Add Goal</h2>
+    <label>Goal title<input name="title" placeholder="Emergency fund" required></label>
+    <label>Target amount<input type="number" step="0.01" min="1" name="target_amount" required></label>
+    <label>Already saved<input type="number" step="0.01" min="0" name="saved_amount" value="0"></label>
+    <label>Deadline<input type="date" name="deadline" required></label>
+    <button class="primary-btn" type="submit">Create goal</button>
+  </form>
+  <div class="goal-grid">
+    {% for goal in rows %}
+      {% set remaining = goal["target_amount"] - goal["saved_amount"] %}
+      <article class="panel goal-card">
+        <div class="panel-head"><h2>{{ goal["title"] }}</h2><span>{{ goal_percent(goal) }}%</span></div>
+        <div class="progress large"><span style="width: {{ goal_percent(goal) }}%"></span></div>
+        <p class="muted">{{ goal["saved_amount"]|money }} saved of {{ goal["target_amount"]|money }} by {{ goal["deadline"] }}</p>
+        <form class="inline-form" method="post" action="{{ url_for('contribute_goal', goal_id=goal['id']) }}">
+          <input type="number" step="0.01" min="1" name="amount" placeholder="Contribution" required>
+          <button class="primary-btn">Add</button>
+        </form>
+        {% if upi_uri(remaining if remaining > 0 else goal["target_amount"], "SmartSaver goal: " ~ goal["title"]) %}
+          <div class="payment-box">
+            <img src="{{ upi_qr_url(remaining if remaining > 0 else goal["target_amount"], "SmartSaver goal: " ~ goal["title"]) }}" alt="UPI QR for {{ goal['title'] }}">
+            <div>
+              <a class="pay-btn" href="{{ upi_checkout_url(remaining if remaining > 0 else goal["target_amount"], "SmartSaver goal: " ~ goal["title"]) }}">Pay Now</a>
+              <p class="muted">Scan this QR from any UPI app to pay your saved UPI account.</p>
+            </div>
+          </div>
+        {% else %}
+          <a class="ghost-btn" href="{{ url_for('upi_settings') }}">Add UPI ID</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('delete_goal', goal_id=goal['id']) }}"><button class="link-danger">Delete goal</button></form>
+      </article>
+    {% else %}
+      <p class="empty">No goals added yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

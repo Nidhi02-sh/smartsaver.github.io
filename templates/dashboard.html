@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% set title = "Dashboard" %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">Overview</span>
+    <h1>Financial Dashboard</h1>
+  </div>
+  <a class="primary-btn" href="{{ url_for('transactions') }}">Add transaction</a>
+</header>
+
+<section class="summary-grid">
+  <article class="metric income"><small>Total income</small><strong>{{ income|money }}</strong></article>
+  <article class="metric expense"><small>Total expenses</small><strong>{{ expense|money }}</strong></article>
+  <article class="metric balance"><small>Current balance</small><strong>{{ balance|money }}</strong></article>
+  <article class="metric rate"><small>Savings rate</small><strong>{{ savings_rate }}%</strong></article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel wide">
+    <div class="panel-head">
+      <h2>Monthly Cash Flow</h2>
+      <span>Income vs expense</span>
+    </div>
+    <canvas id="monthlyChart" height="130"></canvas>
+  </article>
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Expense Split</h2>
+      <span>By category</span>
+    </div>
+    <canvas id="categoryChart" height="180"></canvas>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-head"><h2>Budget Alerts</h2><a href="{{ url_for('budgets') }}">Manage</a></div>
+    {% for item in budgets %}
+      <div class="progress-row">
+        <div><strong>{{ item.budget["category"] }}</strong><small>{{ item.spent|money }} / {{ item.budget["amount"]|money }}</small></div>
+        <div class="progress"><span class="{% if item.raw_percent >= 100 %}danger-bar{% elif item.raw_percent >= 80 %}warn-bar{% endif %}" style="width: {{ item.percent }}%"></span></div>
+      </div>
+    {% else %}
+      <p class="empty">No budgets yet. Add category limits to activate alerts.</p>
+    {% endfor %}
+  </article>
+  <article class="panel">
+    <div class="panel-head"><h2>Savings Goals</h2><a href="{{ url_for('goals') }}">Manage</a></div>
+    {% for goal in goals %}
+      <div class="progress-row">
+        <div><strong>{{ goal["title"] }}</strong><small>{{ goal["saved_amount"]|money }} / {{ goal["target_amount"]|money }}</small></div>
+        <div class="progress"><span style="width: {{ goal_percent(goal) }}%"></span></div>
+      </div>
+    {% else %}
+      <p class="empty">No goals added yet.</p>
+    {% endfor %}
+  </article>
+  <article class="panel">
+    <div class="panel-head"><h2>Upcoming Bills</h2><a href="{{ url_for('bills') }}">Manage</a></div>
+    {% for bill in bills %}
+      <div class="bill-line">
+        <span><strong>{{ bill["title"] }}</strong><small>{{ due_label(bill["due_date"]) }}</small></span>
+        <b>{{ bill["amount"]|money }}</b>
+      </div>
+    {% else %}
+      <p class="empty">No pending bill reminders.</p>
+    {% endfor %}
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent Transactions</h2><a href="{{ url_for('transactions') }}">View all</a></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Type</th><th>Amount</th></tr></thead>
+      <tbody>
+      {% for tx in recent %}
+        <tr>
+          <td>{{ tx["tx_date"] }}</td><td>{{ tx["title"] }}</td><td>{{ tx["category"] }}</td>
+          <td><span class="pill {{ tx["type"] }}">{{ tx["type"] }}</span></td><td>{{ tx["amount"]|money }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No transactions yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.smartSaverCharts = {
+    monthly: {{ monthly|tojson }},
+    categories: {{ expense_by_category|tojson }}
+  };
+  drawDashboardCharts();
+</script>
+{% endblock %}

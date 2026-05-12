@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set title = "Budgets" %}
+{% block content %}
+<header class="page-head"><div><span class="eyebrow">Planner</span><h1>Budget Alerts</h1></div></header>
+<section class="two-column">
+  <form class="form-card" method="post">
+    <h2>Set Monthly Limit</h2>
+    <label>Category<input name="category" placeholder="Food" required></label>
+    <label>Limit amount<input type="number" step="0.01" min="1" name="amount" required></label>
+    <label>Month<input type="month" name="month" value="{{ month }}" required></label>
+    <button class="primary-btn" type="submit">Save budget</button>
+  </form>
+  <div class="panel">
+    <div class="panel-head"><h2>This Month</h2><span>{{ month }}</span></div>
+    {% for item in budgets %}
+      <div class="budget-card">
+        <div class="split-line">
+          <strong>{{ item.budget["category"] }}</strong>
+          <span>{{ item.raw_percent }}%</span>
+        </div>
+        <div class="progress"><span class="{% if item.raw_percent >= 100 %}danger-bar{% elif item.raw_percent >= 80 %}warn-bar{% endif %}" style="width: {{ item.percent }}%"></span></div>
+        <div class="split-line muted"><span>Spent {{ item.spent|money }}</span><span>Limit {{ item.budget["amount"]|money }}</span></div>
+        {% if item.raw_percent >= 100 %}<p class="alert-text">Budget exceeded.</p>{% elif item.raw_percent >= 80 %}<p class="warn-text">Close to limit.</p>{% endif %}
+        <form method="post" action="{{ url_for('delete_budget', budget_id=item.budget['id']) }}"><button class="ghost-btn">Remove</button></form>
+      </div>
+    {% else %}
+      <p class="empty">No budget limits set.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set title = "Register" if mode == "register" else "Login" %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-panel">
+    <div class="auth-copy">
+      <span class="eyebrow">SmartSaver</span>
+      <h1>Manage income, expenses, budgets, goals, and reminders in one clean dashboard.</h1>
+      <p>Built for the capstone synopsis with Flask, SQLite, interactive charts, secure sessions, and real UPI deep links.</p>
+    </div>
+    <form class="form-card auth-card" method="post">
+      <h2>{{ "Create account" if mode == "register" else "Welcome back" }}</h2>
+      {% if mode == "register" %}
+      <label>Name
+        <input name="name" placeholder="Nidhi Sharma" required>
+      </label>
+      {% endif %}
+      <label>Email
+        <input type="email" name="email" placeholder="you@example.com" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" minlength="6" placeholder="Minimum 6 characters" required>
+      </label>
+      <button class="primary-btn" type="submit">{{ "Register" if mode == "register" else "Login" }}</button>
+      {% if mode == "register" %}
+        <p class="muted">Already registered? <a href="{{ url_for('login') }}">Login here</a></p>
+      {% else %}
+        <p class="muted">New to SmartSaver? <a href="{{ url_for('register') }}">Create an account</a></p>
+      {% endif %}
+    </form>
+  </div>
+</section>
+{% endblock %}
